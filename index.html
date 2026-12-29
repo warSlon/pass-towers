@@ -177,8 +177,8 @@ if(j<=RT){const b=document.createElement('button');b.textContent='Забрать
 const reward=(i,s)=>s*(50+5*i);
 function coins(){let c=meta.e;for(let i=1;i<=N;i++)c+=reward(i,save[i]||0);for(const k in up){if(k=='g')continue;c-=75*up[k]*(up[k]+1)}c-=meta.sg||0;c-=meta.sp2||0;return c}
 const NW=75,drop=()=>{try{localStorage.removeItem('ptr'+L)}catch(e){}};
-function keep(){try{localStorage.setItem('ptr'+L,JSON.stringify({gold,lives,mx,wave,kills,score,chd,rich,dmgB,cut,pend,gmines,towers:towers.map(({tg,...t})=>t)}))}catch(e){}}
-function resume(){let d;try{d=JSON.parse(localStorage.getItem('ptr'+L))}catch(e){}if(!d||!d.towers)return;({gold,lives,mx,wave,kills,score,towers}=d);chd=d.chd??wave;rich=d.rich||0;dmgB=d.dmgB||0;cut=d.cut||[];pend=d.pend||[];gmines=d.gmines||[];cut.forEach(k=>blocked.delete(k));wl=lives;showChest();
+function keep(){try{localStorage.setItem('ptr'+L,JSON.stringify({v:2,gold,lives,mx,wave,kills,score,chd,rich,dmgB,cut,pend,gmines,towers:towers.map(({tg,...t})=>t)}))}catch(e){}}
+function resume(){let d;try{d=JSON.parse(localStorage.getItem('ptr'+L))}catch(e){}if(!d||d.v!==2||!d.towers)return;d.towers=d.towers.filter(a=>a&&a.k>=0&&a.k<=4&&a.l>=1&&a.l<=3&&(a.n|0)>=1);({gold,lives,mx,wave,kills,score,towers}=d);chd=d.chd??wave;rich=d.rich||0;dmgB=d.dmgB||0;cut=d.cut||[];pend=d.pend||[];gmines=d.gmines||[];cut.forEach(k=>blocked.delete(k));wl=lives;showChest();
 ui();$('info').innerHTML=`<div>Продолжаем после волны ${wave}.</div><button data-a="fresh">Начать уровень заново</button>`;html=''}
 function menu(){gReset();over=true;$('chest').hidden=true;$('menu').hidden=false;const g=$('grid');g.innerHTML='';let last=1,stars=0;
 for(let i=1;i<=N;i++){const b=document.createElement('button'),open=i==1||!!save[i-1];if(open)last=i;stars+=save[i]||0;b.innerHTML=(open?i:'🔒')+'<br><small>'+'★'.repeat(save[i]||0)+'☆'.repeat(3-(save[i]||0))+'</small>';b.disabled=!open;b.onclick=()=>start(i);g.append(b)}
