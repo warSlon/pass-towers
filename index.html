@@ -325,7 +325,7 @@ C.style.width=W*S*k+'px';C.style.height=H*S*k+'px';C.width=W*S*k*d;C.height=H*S*
 new ResizeObserver(()=>{if(path)fit()}).observe($('wrap'));
 $('go').onclick=()=>{if(over)return after();rest=0;next()};$('bm').onclick=menu;$('bs').onclick=()=>{speed=speed%3+1;ui()};
 $('mineb').onclick=()=>{mineMode=!mineMode;note={t:2,s:mineMode?'Тапни по свободной клетке — поставить дракона':'Постановка отменена'};ui()};
-$('pause').onclick=()=>{paused=!paused;ui()};$('exit').onclick=()=>{if(over||wave<=1)menu();else lose()};$('auto').onclick=()=>{auto=!auto;if(auto&&!over)next();ui()};
+$('pause').onclick=()=>{paused=!paused;ui()};$('exit').onclick=()=>{if(over||wave<=1)menu();else if(wave-1>=75)lose();else menu()};$('auto').onclick=()=>{auto=!auto;if(auto&&!over)next();ui()};
 let last=0;(function loop(n){const dt=Math.min((n-last)/1000,.05);last=n;if(path){if(!over&&$('chest').hidden)for(let i=0;i<(paused?0:speed)&&!over;i++)step(dt);draw()}requestAnimationFrame(loop)})(0);
 let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
 $('rulesb').onclick=()=>{$('rules').hidden=false};
