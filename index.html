@@ -51,7 +51,7 @@ button.sel{border-color:var(--on)}button:disabled{opacity:.4}
 <div id="top"><button id="bm">Уровни</button><b id="stat"></b><span><button id="pause">⏸</button> <button id="bs">×1</button> <button id="rst">↻</button> <button id="exit">✕</button></span></div>
 <div id="wrap"><canvas id="c"></canvas></div>
 <div class="row" id="info"></div>
-<div id="bottom"><div class="row" id="shop"></div><div class="row" style="margin-top:6px"><button id="go"></button><button id="auto">Авто</button></div></div>
+<div id="bottom"><div class="row" id="shop"></div><div class="row" style="margin-top:6px"><button id="go"></button><button id="auto">Авто</button><button id="mineb">💣 Мина · 1 ◆</button></div></div>
 </div>
 <div id="feed"></div>
 <div id="chest" hidden></div>
@@ -64,8 +64,8 @@ button.sel{border-color:var(--on)}button:disabled{opacity:.4}
 <h3>Очки и опыт</h3><div>Очки — это и есть опыт (XP). Даются за убийства и волны; на скорости ×2 — в полтора раза больше, на ×3 — вдвое; плюс бонус за быстрое прохождение, за игру малым числом башен и без заморозки. Рекорды хранятся по каждому уровню.</div>
 <h3>Кристаллы 💎 и Кузница</h3><div>Кристаллы — награды за уровни, задания дня и трофейную дорогу. В Кузнице они превращаются в усиления: золото на сутки, урон, жизни, опыт и сундук удачи.</div>
 <h3>Трофейная дорога</h3><div>20 ступеней за опыт; чем выше ступень, тем больше опыта надо. Награды — кристаллы, кузнечные бонусы, а ступени 4, 8, 12, 16 и 20 дают по зелёному бриллианту (всего 5). Турнирная дорога — те же ступени за двойной опыт и с двойными наградами; открывается входом в «Соревнование».</div>
-<h3>Зелёные бриллианты ◆</h3><div>Редкая валюта, её выдаёт только сервер: за трофейную дорогу и особые заслуги. Чемпион недели — игрок с лучшим счётом прошлой недели — получает приз: 4-ю замораживающую башню на всю следующую неделю.</div>
-<h3>Индикатор угрозы</h3><div>Кружок у кнопки волны: 🟢 — терпимо, 🟡 — опасно, 🔴 — очень опасно. Это оценка силы следующей волны против твоих башен.</div>
+<h3>Зелёные бриллианты ◆</h3><div>Редкая валюта, её выдаёт только сервер: за трофейную дорогу и особые заслуги. Чемпион недели — игрок с лучшим счётом прошлой недели — получает 10 зелёных бриллиантов и 4-ю замораживающую башню на всю следующую неделю. Бриллианты тратятся на мины в бою.</div>
+<h3>Индикатор угрозы</h3><div>Кружок у кнопки волны: 🟢 — терпимо, 🟡 — опасно, 🔴 — очень опасно. Это оценка силы следующей волны против твоих башен. 💣 Мина за 1 зелёный ◆: кнопка в бою, ставится на дорогу; взрывает всех наземных врагов вокруг с огромным уроном, а боссу снимает половину здоровья.</div>
 <h3>Передышки и сохранения</h3><div>В авто-режиме после каждой 10-й волны — 10 секунд передышки; кнопка волны её пропускает. Прогресс хранится в телефоне; «Код прогресса» в меню переносит его на другое устройство.</div>
 <button class="bigbtn" id="rulesc">Понятно</button></div>
 <div id="inst" hidden><h2>📲 Игра на главном экране</h2>
@@ -108,11 +108,11 @@ return{d:v.d[n],p:v.d[n],rl,R,bl:v.bl+(v.bl?.05*n:0),max:v.d.length}}
 function upCost(a){const s=st(a);return a.n<s.max?T[a.k].v[a.l-1].u[a.n-1]:a.l<3?T[a.k].ev[a.l-1]:0}
 let save={};try{save=JSON.parse(localStorage.getItem('pt'))||{}}catch(e){}
 let bests={};try{bests=JSON.parse(localStorage.getItem('ptb'))||{}}catch(e){}
-let L=1,path,road,towers,foes,shots,mines,gold,lives,wave,kills,score,queue,timer,pick=0,sel=null,over=true,speed=1,paused=false,auto=true,wait=0,html='',tail=null,lastSpawn=0,cumL=[],totalL=0,hlUntil=0,finger=null,stallT=0,runT=0,scoreParts={k:0,w:0,r:0},rest=0;
+let L=1,path,road,towers,foes,shots,mines,gmines=[],gold,lives,wave,kills,score,queue,timer,pick=0,sel=null,over=true,speed=1,paused=false,auto=true,wait=0,html='',tail=null,lastSpawn=0,cumL=[],totalL=0,hlUntil=0,finger=null,stallT=0,runT=0,scoreParts={k:0,w:0,r:0},rest=0;
 let note={t:0,s:''},up={g:0,d:0,h:0},endless=false,mx=20;try{Object.assign(up,JSON.parse(localStorage.getItem('ptm')))}catch(e){}
 up={g:0,d:0,h:0,a:0,l:0,x:0,...up};
 // сундуки, задания дня, дорога трофеев
-let meta={e:0,r:0,ch:{},day:'',q:[0,0,0],got:[]},chd=0,rich=0,cut=[],pend=[],wl=0,mark='';
+let meta={e:0,r:0,ch:{},day:'',q:[0,0,0],got:[]},chd=0,rich=0,cut=[],pend=[],wl=0,mark='',mineMode=false,gemsN=0;
 try{Object.assign(meta,JSON.parse(localStorage.getItem('ptx')))}catch(e){}
 const store=()=>{try{localStorage.setItem('ptx',JSON.stringify(meta))}catch(e){}};
 const gReset=()=>{if(meta.gd&&Date.now()-meta.gd>=864e5){up.g=0;meta.gd=0;try{localStorage.setItem('ptm',JSON.stringify(up))}catch(e){}store()}};
@@ -133,8 +133,8 @@ const h=await sha(nick+':'+code);const r=await rpc('register_player',{p_nick:nic
 if(r==='ok'||r==='taken'){const g=await rpc('my_gems',{p_nick:nick,p_hash:h});if(g===null){$('nm').textContent='Ник занят, а код не подходит';return}pid={n:nick,h};try{localStorage.setItem('ptp',JSON.stringify(pid))}catch(e){}netUI();return}
 $('nm').textContent='Нет связи с сервером';};return}
 el.innerHTML='Игрок: <b>'+esc(pid.n)+'</b> · '+GEM+' <span id="ng">…</span>'+(isChamp()?' · ❄ <b>ты чемпион недели</b> — доступна 4-я заморозка!':'')+'<div id="nchamp"></div><div id="nboard">Загружаю рейтинг…</div>';
-rpc('my_gems',{p_nick:pid.n,p_hash:pid.h}).then(g=>{const e=$('ng');if(e)e.textContent=g===null?'?':g});
-try{const wr=await fetch(SB+'/rest/v1/week_scores?select=nick,total&week=eq.'+lastWk()+'&order=total.desc&limit=1',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});const wrows=await wr.json();const ce=$('nchamp');if(wrows&&wrows.length){if(ce)ce.innerHTML='Чемпион прошлой недели: <b>'+esc(wrows[0].nick)+'</b> ('+Number(wrows[0].total).toLocaleString('ru-RU')+' очков) — приз: 4-я заморозка на эту неделю';if(wrows[0].nick===pid.n)try{localStorage.setItem('ptwin',curWk())}catch(e){}}}catch(err){}
+rpc('my_gems',{p_nick:pid.n,p_hash:pid.h}).then(g=>{if(typeof g=='number')gemsN=g;const e=$('ng');if(e)e.textContent=g===null?'?':g});
+try{const wr=await fetch(SB+'/rest/v1/week_scores?select=nick,total&week=eq.'+lastWk()+'&order=total.desc&limit=1',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});const wrows=await wr.json();const ce=$('nchamp');if(wrows&&wrows.length){if(ce)ce.innerHTML='Чемпион прошлой недели: <b>'+esc(wrows[0].nick)+'</b> ('+Number(wrows[0].total).toLocaleString('ru-RU')+' очков) — приз: 10 ◆ + 4-я заморозка на эту неделю';if(wrows[0].nick===pid.n){try{localStorage.setItem('ptwin',curWk())}catch(e){}const cr=await rpc('claim_champ',{p_nick:pid.n,p_hash:pid.h,p_week:lastWk()});if(typeof cr=='number'&&cr>=0){gemsN=cr;const e2=$('ng');if(e2)e2.textContent=cr;feed('🏆 Приз чемпиона недели: +10 ◆')}}}}catch(err){}
 if(meta.rp)for(const t of Object.keys(meta.rp)){const r=await rpc('claim_road',{p_nick:pid.n,p_hash:pid.h,p_tier:+t});if(r===1||r===-1){delete meta.rp[t];if(r===1)feed('◆ Зелёный бриллиант с трофейной дороги получен!')}}store();
 try{const r=await fetch(SB+'/rest/v1/rating?select=nick,total,levels&order=total.desc&limit=10',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});const rows=await r.json();const e=$('nboard');if(e)e.innerHTML='<b>Общий рейтинг:</b>'+(rows&&rows.length?rows.map((x,i)=>'<br>'+(i+1)+'. '+esc(x.nick)+' — '+x.total+' очков ('+x.levels+' ур.)').join(''):'<br>Пока пусто — стань первым!')}catch(err){const e2=$('nboard');if(e2)e2.textContent='Рейтинг недоступен офлайн'}}
 
@@ -170,8 +170,8 @@ if(j<=RT){const b=document.createElement('button');b.textContent='Забрать
 const reward=(i,s)=>s*(50+5*i);
 function coins(){let c=meta.e;for(let i=1;i<=N;i++)c+=reward(i,save[i]||0);for(const k in up){if(k=='g')continue;c-=75*up[k]*(up[k]+1)}c-=meta.sg||0;return c}
 const NW=75,drop=()=>{try{localStorage.removeItem('ptr'+L)}catch(e){}};
-function keep(){try{localStorage.setItem('ptr'+L,JSON.stringify({gold,lives,mx,wave,kills,score,chd,rich,cut,pend,towers:towers.map(({tg,...t})=>t)}))}catch(e){}}
-function resume(){let d;try{d=JSON.parse(localStorage.getItem('ptr'+L))}catch(e){}if(!d||!d.towers)return;({gold,lives,mx,wave,kills,score,towers}=d);chd=d.chd??wave;rich=d.rich||0;cut=d.cut||[];pend=d.pend||[];cut.forEach(k=>blocked.delete(k));wl=lives;showChest();
+function keep(){try{localStorage.setItem('ptr'+L,JSON.stringify({gold,lives,mx,wave,kills,score,chd,rich,cut,pend,gmines,towers:towers.map(({tg,...t})=>t)}))}catch(e){}}
+function resume(){let d;try{d=JSON.parse(localStorage.getItem('ptr'+L))}catch(e){}if(!d||!d.towers)return;({gold,lives,mx,wave,kills,score,towers}=d);chd=d.chd??wave;rich=d.rich||0;cut=d.cut||[];pend=d.pend||[];gmines=d.gmines||[];cut.forEach(k=>blocked.delete(k));wl=lives;showChest();
 ui();$('info').innerHTML=`<div>Продолжаем после волны ${wave}.</div><button data-a="fresh">Начать уровень заново</button>`;html=''}
 function menu(){gReset();over=true;$('chest').hidden=true;$('menu').hidden=false;const g=$('grid');g.innerHTML='';let last=1,stars=0;
 for(let i=1;i<=N;i++){const b=document.createElement('button'),open=i==1||!!save[i-1];if(open)last=i;stars+=save[i]||0;b.innerHTML=(open?i:'🔒')+'<br><small>'+'★'.repeat(save[i]||0)+'☆'.repeat(3-(save[i]||0))+'</small>';b.disabled=!open;b.onclick=()=>start(i);g.append(b)}
@@ -201,7 +201,7 @@ const groves=arch==2?3+R(2):1+R(2);for(let g=0;g<groves;g++)grow(blocked,arch==2
 for(let i=0;i<6;i++){const k=R(W)+','+R(H);if(!road.has(k))blocked.add(k)}
 isle.forEach(c=>blocked.add(c[0]+','+c[1]));
 if(arch==1||arch==3&&R(10)<3){const lakes=arch==1?1+R(2):1;for(let i=0;i<lakes;i++)grow(water,6+R(9))}}
-gReset();gold=450+12*(L-1)+150*up.g;lives=mx=20+2*up.h;endless=false;wave=kills=score=0;sel=null;over=paused=false;html='';tail=null;stallT=0;cumL=[0];for(let i=1;i<path.length;i++)cumL.push(cumL[i-1]+Math.hypot(path[i].x-path[i-1].x,path[i].y-path[i-1].y));totalL=cumL[cumL.length-1];wait=1.5;runT=0;scoreParts={k:0,w:0,r:0};rest=0;chd=rich=0;cut=[];pend=[];mark='';wl=lives;$('chest').hidden=true;$('menu').hidden=true;fit();ui();resume()}
+gReset();gold=450+12*(L-1)+150*up.g;lives=mx=20+2*up.h;endless=false;wave=kills=score=0;sel=null;over=paused=false;html='';tail=null;stallT=0;cumL=[0];for(let i=1;i<path.length;i++)cumL.push(cumL[i-1]+Math.hypot(path[i].x-path[i-1].x,path[i].y-path[i-1].y));totalL=cumL[cumL.length-1];wait=1.5;runT=0;scoreParts={k:0,w:0,r:0};rest=0;chd=rich=0;cut=[];pend=[];mark='';gmines=[];mineMode=false;wl=lives;$('chest').hidden=true;$('menu').hidden=true;fit();ui();resume()}
 function actW(){return new Set([...queue,...foes].map(f=>f.w)).size}
 function firstTD(){if(!towers.length||!totalL)return 1e9;let best=1e9;for(const a of towers)for(let i=0;i<path.length;i++){if(Math.hypot(path[i].x-a.x,path[i].y-a.y)<S*1.3){if(cumL[i]<best)best=cumL[i];break}}return best==1e9?totalL*.15:best}
 function threat(){if(wave>=NW||!path||!path.length)return-1;const wv=wave+1,hp=200*Math.pow(1.17,Math.min(wv-1,19))*Math.pow(1.115,Math.max(0,wv-20))*(1+.03*(L-1)),kinds=['norm','fast','skel','heavy','armor','air','regen','wizmix','mix'],kind=kinds[(wv-1)%10]||'mix',pool=kind=='wizmix'?['norm','wiz']:kind=='mix'?['norm','fast','heavy','armor','regen','wiz','air','skel']:[kind],avg=pool.reduce((a,k)=>a+E[k].hp,0)/pool.length;let tot=hp*avg*(8+Math.min(wv,16));if(wv%10==0)tot+=hp*(wv%20?E.boss.hp:E.dragon.hp);let dps=0;for(const a of towers){const s2=st(a);dps+=s2.d/Math.max(.35,s2.rl)}if(!dps)return 2;const r=tot/(dps*path.length*1.1);return r<.5?0:r<1?1:2}
@@ -217,7 +217,7 @@ function ui(){if(over)return;$('stat').textContent=`Ур.${L} в.${wave} 🪙${g
 [...$('shop').children].forEach((b,i)=>{b.className=!sel&&i==pick?'sel':'';b.style.opacity=gold<T[i].c?.5:1});
 const busy=queue.length>0||foes.length>0,aw=actW();$('go').disabled=aw>=6||(wave>=NW&&!endless);$('go').textContent=wave>=NW&&!endless?'Последняя волна':(['🟢 ','🟡 ','🔴 '][threat()]||'')+(busy?'Ещё волну ':'Волна ')+(wave+1)+(endless?'':'/'+NW)+(aw>1?' ('+aw+' в бою)':'');if(!queue.length&&(wave+1)%5==0&&foes.some(f=>f.w<=wave-3))$('go').textContent+=' (+10% 🪙)';
 $('auto').className=auto?'sel':'';$('pause').textContent=paused?'▶':'⏸';$('bs').textContent='×'+speed;
-const a=sel||{k:pick,l:1,n:1},s=st(a),sup=a.k==2;
+$('mineb').textContent='💣 Мина · 1 ◆ (у тебя '+gemsN+')';$('mineb').className=mineMode?'sel':'';const a=sel||{k:pick,l:1,n:1},s=st(a),sup=a.k==2;
 const desc=x=>{const s=st(x);return x.k==2?`${x.l==1?'замедляет в '+s.p.toFixed(1)+' раза':x.l==2?(x.n>=3?'замораживает на 2.5 с, на одном монстре слабеет на 10% с каждым разом':'сильно замедляет; настоящая заморозка — с 3-го шага'):'телепортирует в начало пути'}, радиус ${s.R.toFixed(2)}`:`урон ${s.d}${x.k==3&&x.l==2?' на группу':''}${x.k==3&&x.l==1?' + горение':''}, раз в ${s.rl.toFixed(2)} с${s.bl?', взрыв '+s.bl.toFixed(2):''}, радиус ${s.R.toFixed(2)}`};
 let h=`<div>${sel?`<span style="color:${['#3ddc5a','#ff3b30','#2e7bff'][a.l-1]};font-size:16px">◆</span> <b>${T[a.k].n[a.l-1]} ${a.l}-${a.n}</b>`:T[a.k].n[a.l-1]}: ${desc(a)}`;
 if(sel){const c=upCost(a);const fzBlock=a.k==2&&a.l==1&&a.n>=st(a).max&&towers.filter(x=>x.k==2&&x.l==2).length>=fcap();if(c){const nx=a.n<s.max?{...a,n:a.n+1}:{...a,l:a.l+1,n:1};h+=`<br>Дальше: ${a.n<s.max?'':T[a.k].n[a.l]+', '}${desc(nx)}`}
@@ -231,7 +231,13 @@ if(k=='mode')a.mode=(a.mode+1)%5;if(k=='fix'){a.fix=!a.fix;a.tg=null}ui()};
 T.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML=`<img src="${IMG[[0,2,3,1][i]].src}" width="40" height="40" alt=""><br>${t.n[0]}<br>🪙${t.c}`;b.onclick=()=>{pick=i;sel=null;hlUntil=performance.now()+2500;ui()};$('shop').append(b)});
 C.onpointerdown=e=>{if(over)return;const r=C.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);finger={x,y};hlUntil=performance.now()+1200;
 const px=(e.clientX-r.left)/r.width*W*S,py=(e.clientY-r.top)/r.height*H*S;const t=[...towers].sort((p,q)=>q.gy-p.gy).find(a=>{const z=40+a.l*5;return px>=a.x-z/2&&px<=a.x+z/2&&py>=a.y+19-z&&py<=a.y+19})||towers.find(a=>a.gx==x&&a.gy==y);
-if(t)sel=t;else if(sel)sel=null;else if(blocked.has(x+','+y)){note={t:2,s:'Сюда башню не поставить'}}else{const c=T[pick].c;if(!road.has(x+','+y)&&!blocked.has(x+','+y)&&!water.has(x+','+y)&&gold>=c){gold-=c;towers.push({gx:x,gy:y,x:x*S+20,y:y*S+20,k:pick,l:1,n:1,cd:0,spent:c,mode:0})}}ui()};
+if(mineMode){mineMode=false;const k=x+','+y;
+if(!road.has(k))note={t:2,s:'Мина ставится только на дорогу'};
+else if(gmines.includes(k))note={t:2,s:'Здесь уже есть мина'};
+else if(!pid)note={t:2,s:'Мины — за зелёные ◆: войди в Соревнование в меню'};
+else{note={t:2,s:'Ставлю мину…'};rpc('spend_gems',{p_nick:pid.n,p_hash:pid.h,p_amt:1}).then(r=>{if(r>=0){gemsN=r;gmines.push(k);keep();note={t:2,s:'💣 Мина поставлена! Осталось ◆ '+r}}else if(r==-1)note={t:2,s:'Не хватает зелёных ◆'};else note={t:2,s:'Сервер не ответил — мина не поставлена'};ui()})}
+ui();return} if(t)sel=t;else if(sel)sel=null;else if(blocked.has(x+','+y)){note={t:2,s:'Сюда башню не поставить'}}else{const c=T[pick].c;if(!road.has(x+','+y)&&!blocked.has(x+','+y)&&!water.has(x+','+y)&&gold>=c){gold-=c;towers.push({gx:x,gy:y,x:x*S+20,y:y*S+20,k:pick,l:1,n:1,cd:0,spent:c,mode:0})}}ui()};
+const boom=(x,y)=>{const hpN=200*Math.pow(1.17,Math.min(wave-1,19))*Math.pow(1.115,Math.max(0,wave-20))*(1+.03*(L-1));for(const o of[...foes])if(!o.air&&Math.hypot(o.x-x,o.y-y)<=S*1.7)hit(o,o.boss?o.max*.5:hpN*30,0);for(let i=0;i<3;i++)fx.push({x:x+(i-1)*16,y,t:1});feed('💣 Мина взорвалась!');keep()};
 function hit(f,d,phys){if(f.dead)return;f.hp-=d*(1+.08*up.d)*(phys?1-f.ar:1);if(f.hp<=0){f.dead=1;stallT=0;fx.push({x:f.x,y:f.y,t:1});gold+=f.rw;kills++;quest(0);const sg=Math.round(f.rw*10*(speed==1?1:speed==2?1.5:2));score+=sg;scoreParts.k+=sg;ui()}}
 const near=(p,r)=>foes.filter(f=>!f.dead&&Math.hypot(f.x-p.x,f.y-p.y)<=r);
 function shot(a,p,col,s){shots.push({a,x:p.x,y:p.y,life:.16,col,s})}
@@ -242,6 +248,7 @@ if(queue.length&&(timer-=dt)<=0){const f=queue.shift();foes.push({...f,max:f.hp,
 for(const f of foes){f.slow-=dt;f.stop-=dt;if(f.rg)f.hp=Math.min(f.max,f.hp+f.max*f.rg*dt);if(f.heal)for(const o of near(f,S*1.8))if(!o.heal)o.hp=Math.min(o.max,o.hp+o.max*f.heal*dt*(o.boss?.25:1));if(f.burn>0){f.burn-=dt;hit(f,f.bd*dt);if(f.dead)continue}f.age+=dt;if(f.age>60){hit(f,f.max*(.025+(f.age-60)*.001)*dt);if(f.dead)continue}if(f.stop>0)continue;
 let m=f.v/(f.slow>0?f.f:1)*dt;f.go+=m;
 while(m>0&&f.i<path.length){const p=path[f.i],d=Math.hypot(p.x-f.x,p.y-f.y);if(d<=m){f.x=p.x;f.y=p.y;m-=d;f.i++}else{f.x+=(p.x-f.x)/d*m;f.y+=(p.y-f.y)/d*m;m=0}}
+if(!f.air&&gmines.length)for(const mk of[...gmines]){const gp=mk.split(',').map(Number);if(Math.abs(f.x-(gp[0]*S+20))<S*.55&&Math.abs(f.y-(gp[1]*S+20))<S*.55){gmines=gmines.filter(m=>m!=mk);boom(gp[0]*S+20,gp[1]*S+20);break}}
 if(f.i>=path.length){f.dead=1;lives-=f.lp;ui()}}
 for(const a of towers){if((a.cd-=dt)>0)continue;const s=st(a),R=s.R*S,list=near(a,R).filter(f=>a.k!=1||!f.air);
 if(a.k==1&&a.l==2){const spot=[...road].map(k=>{const[x,y]=k.split(',');return{x:x*S+20,y:y*S+20}}).filter(p=>p.x>0&&p.y>0&&p.x<W*S&&p.y<H*S&&Math.hypot(p.x-a.x,p.y-a.y)<=R&&!mines.some(m=>m.x==p.x&&m.y==p.y));
@@ -293,7 +300,7 @@ for(const m of mines){dot(m.x,m.y,7,"#222");dot(m.x,m.y,2.5,"#ff4a2a")}
 for(const f of foes)if(f.heal){dot(f.x,f.y,S*1.8,'#5dff9a33');dot(f.x,f.y-20,4,'#5dff9a')}
 for(const o of[...towers,...foes].sort((a,b)=>a.y-b.y))o.max?monster(o):tower(o);
 if(note.t>0){note.t-=.016;box(W*S/2-150,8,300,30,'#000b');X.fillStyle='#ffe27a';X.font='bold 16px Georgia';X.textAlign='center';X.fillText(note.s,W*S/2,29);X.textAlign='start'}
-fx=fx.filter(p=>(p.t-=.05)>0);for(const p of fx){for(let i=0;i<6;i++)dot(p.x+Math.cos(i)*(1-p.t)*24,p.y+Math.sin(i)*(1-p.t)*24,4*p.t,'#ffb03a');X.fillStyle='#ffe27a';X.font='bold 12px Georgia';X.fillText('+🪙',p.x-10,p.y-10-(1-p.t)*16)}
+for(const mk of gmines){const gp=mk.split(',').map(Number);dot(gp[0]*S+20,gp[1]*S+20+13,7,'#22252a');dot(gp[0]*S+20,gp[1]*S+20+13,3,Date.now()%1000<500?'#ff3b30':'#6e130b')} fx=fx.filter(p=>(p.t-=.05)>0);for(const p of fx){for(let i=0;i<6;i++)dot(p.x+Math.cos(i)*(1-p.t)*24,p.y+Math.sin(i)*(1-p.t)*24,4*p.t,'#ffb03a');X.fillStyle='#ffe27a';X.font='bold 12px Georgia';X.fillText('+🪙',p.x-10,p.y-10-(1-p.t)*16)}
 for(const s of shots){const x=s.a.x,y=s.a.y-18,q=Math.min(1,1.15-s.life/.16),px=x+(s.x-x)*q,py=y+(s.y-y)*q,an=Math.atan2(s.y-y,s.x-x);
 X.lineWidth=3;X.strokeStyle=s.col;
 if(s.col=='#9fd8ff'||s.col=='#e6f7ff'){X.beginPath();X.moveTo(x,y);for(let i=1;i<5;i++)X.lineTo(x+(s.x-x)*i/5+Math.random()*14-7,y+(s.y-y)*i/5+Math.random()*14-7);X.lineTo(s.x,s.y);X.stroke()}
@@ -309,6 +316,7 @@ if(fitK&&Math.abs(k-fitK)/fitK<.12)return;fitK=k;
 C.style.width=W*S*k+'px';C.style.height=H*S*k+'px';C.width=W*S*k*d;C.height=H*S*k*d;X.setTransform(k*d,0,0,k*d,0,0)}
 new ResizeObserver(()=>{if(path)fit()}).observe($('wrap'));
 $('go').onclick=()=>{if(over)return after();rest=0;next()};$('bm').onclick=menu;$('bs').onclick=()=>{speed=speed%3+1;ui()};
+$('mineb').onclick=()=>{mineMode=!mineMode;note={t:2,s:mineMode?'Тапни по дороге, чтобы поставить мину':'Постановка мины отменена'};ui()};
 $('pause').onclick=()=>{paused=!paused;ui()};$('rst').onclick=()=>{if(over)return;const b=$('rst');if(b.dataset.arm){delete b.dataset.arm;b.textContent='↻';drop();start(L)}else{b.dataset.arm=1;b.textContent='↻?';setTimeout(()=>{delete b.dataset.arm;b.textContent='↻'},2500)}};$('exit').onclick=()=>{if(!over)menu()};$('auto').onclick=()=>{auto=!auto;if(auto&&!over)next();ui()};
 let last=0;(function loop(n){const dt=Math.min((n-last)/1000,.05);last=n;if(path){if(!over&&$('chest').hidden)for(let i=0;i<(paused?0:speed)&&!over;i++)step(dt);draw()}requestAnimationFrame(loop)})(0);
 let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
