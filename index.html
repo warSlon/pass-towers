@@ -330,7 +330,7 @@ new ResizeObserver(()=>{if(path)fit()}).observe($('wrap'));
 $('go').onclick=()=>{if(over)return after();rest=0;next(1)};$('bm').onclick=menu;$('bs').onclick=()=>{speed=speed%3+1;ui()};
 $('mineb').onclick=()=>{mineMode=!mineMode;note={t:2,s:mineMode?'Тапни по свободной клетке — поставить дракона':'Постановка отменена'};ui()};
 $('pause').onclick=()=>{paused=!paused;ui()};$('exit').onclick=()=>{if(over||wave<=1)menu();else if(wave-1>=75)lose();else menu()};$('auto').onclick=()=>{auto=!auto;if(auto&&!over)next(0);ui()};
-let last=0;(function loop(n){const dt=Math.min((n-last)/1000,.05);last=n;if(path){if(!over&&$('chest').hidden)for(let i=0;i<(paused?0:speed)&&!over;i++)step(dt);draw()}requestAnimationFrame(loop)})(0);
+let last=performance.now(),acc=0;(function loop(){const now=performance.now();let el=(now-last)/1000;last=now;if(el>.25)el=.25;if(path){if(!over&&$('chest').hidden&&!paused){acc+=el*speed;let n=0;while(acc>=1/60&&n<12&&!over){step(1/60);acc-=1/60;n++}if(n>=12)acc=0}else acc=0;draw()}requestAnimationFrame(loop)})();
 let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
 $('rulesb').onclick=()=>{$('rules').hidden=false};
 $('rulesc').onclick=()=>{$('rules').hidden=true};
