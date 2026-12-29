@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Башни перевала</title>
 <meta name="claude:search" content="Игра в жанре tower defense для телефона: стройте и улучшайте башни, отбивайте волны врагов на 40 уровнях. Интерфейс на русском, управление касанием.">
 <style>
 :root{--bg:#d9cdb0;--fg:#2b1d0e;--btn:#f1e4c2;--on:#c98a12;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#1d1710;--fg:#f3e3b8;--btn:#4a3720;--on:#ffcb3d;color-scheme:dark}}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+#wrap,#top,#bottom{touch-action:none}
 body{background:#000;color:var(--fg);font:15px/1.35 ui-rounded,system-ui,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:none;margin:0;padding:0;box-sizing:border-box;gap:4px;background:#000}
 #top,.row{display:flex;gap:6px;align-items:center}
@@ -106,7 +107,7 @@ const T=[
 const e=(sp,hp,v,ar,rg,rw,lp,o)=>({sp,hp,v,ar,rg,rw,lp,...o});
 const E={norm:e(5,1,48,0,0,1,1),fast:e(4,.6,75,0,0,1,1),skel:e(8,.5,52,0,0,.7,1),heavy:e(7,2.5,30,0,0,2,2,{big:1}),armor:e(9,1.5,36,.5,0,2,1,{big:1}),regen:e(12,1.3,46,0,.05,2,1),wiz:e(10,1.4,40,0,0,3,1,{heal:.04}),air:e(11,.8,58,0,0,2,1,{air:1}),boss:e(13,15,32,.2,.005,12,5),dragon:e(15,18,30,.25,.005,20,8)};
 const MODES=['Первый','Последний','Ближний','Слабый','Сильный'];
-function st(a){if(a.k==4)return{d:65000,p:65000,rl:1.8,R:5.2,bl:2.4,max:0};const v=T[a.k].v[a.l-1],n=a.n-1;let rl=v.t-v.dt*n,R=v.r+v.dr*n;
+function st(a){if(a.k==4)return{d:65000,p:65000,rl:1.8,R:3.4,bl:2.4,max:0};const v=T[a.k].v[a.l-1],n=a.n-1;let rl=v.t-v.dt*n,R=v.r+v.dr*n;
 if(a.k==1&&a.l==3&&a.n>12)rl=2.5+.05*(a.n-13);
 return{d:v.d[n],p:v.d[n],rl,R,bl:v.bl+(v.bl?.05*n:0),max:v.d.length}}
 function upCost(a){const s=st(a);return a.n<s.max?T[a.k].v[a.l-1].u[a.n-1]:a.l<3?T[a.k].ev[a.l-1]:0}
@@ -317,7 +318,9 @@ else if(s.a.k==0){X.strokeStyle='#f3e2b0';X.beginPath();X.moveTo(px-Math.cos(an)
 else if(s.s){dot(px,py,7,'#ffb066');dot(px,py,3.5,'#fff3b0');if(q>=1){dot(s.x,s.y,26,'#ff8a2add');dot(s.x,s.y,13,'#ffe27a')}}
 else{dot(px,py,8,s.col+'99');dot(px,py,4,'#fff3b0')}}}
 C.onpointermove=e=>{if(!finger)return;const r=C.getBoundingClientRect();finger={x:Math.floor((e.clientX-r.left)/r.width*W),y:Math.floor((e.clientY-r.top)/r.height*H)}};
-addEventListener('pointerup',()=>finger=null);addEventListener('pointercancel',()=>finger=null);
+addEventListener('pointerup',()=>finger=null);
+addEventListener('touchmove',e=>{const t=e.target;if(t&&t.closest&&t.closest('#menu,#rules,#inst,#thelp'))return;e.preventDefault()},{passive:false});
+addEventListener('gesturestart',e=>e.preventDefault());addEventListener('pointercancel',()=>finger=null);
 let fitK=0;addEventListener('orientationchange',()=>setTimeout(()=>{fitK=0;fit()},300));
 function fit(){const w=$('wrap'),k=Math.min((w.clientWidth-6)/(W*S),(w.clientHeight-6)/(H*S)),d=devicePixelRatio||1;
 if(fitK&&Math.abs(k-fitK)/fitK<.12)return;fitK=k;
