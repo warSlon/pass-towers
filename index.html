@@ -247,7 +247,7 @@ if(spot.length&&mines.filter(m=>m.a==a).length<4){mines.push({...spot[Math.floor
 if(!list.length)continue;
 const key=[f=>-f.go,f=>f.go,f=>Math.hypot(f.x-a.x,f.y-a.y),f=>f.hp,f=>-f.hp][a.mode];
 let b=a.fix&&list.includes(a.tg)?a.tg:list.reduce((m,f)=>key(f)<key(m)?f:m);a.tg=b;a.cd=Math.max(a.cd,-dt)+s.rl;
-if(a.k==2){for(const f of list){const w=f.boss?.5:1;if(a.l==1){f.f=1+(s.p-1)*w*(f.tp?2:1);f.slow=1.5}else if(a.l==2){const w2=w*(f.tp?2:1);if(a.n>=3){if(!f.boss||f.stop<=0){f.stop=2.5*w2*Math.pow(.9,f.fz||0);f.fz=(f.fz||0)+1}f.slow=2.5*w2}else{f.f=1+(s.p-1)*w2;f.slow=1.5}}else if(!f.tp&&!f.boss){f.tp=1;f.i=1;f.x=path[0].x;f.y=path[0].y;f.go=0}shot(a,f,'#7fe8ff')}continue}
+if(a.k==2){for(const f of list){const w=f.boss?.5:1;if(a.l==1){f.f=1+(s.p-1)*w*(f.tp?2:1);f.slow=1.5}else if(a.l==2){const w2=w*(f.tp?2:1);if(a.n>=3){if(!f.boss||f.stop<=0){f.stop=2.5*w2*Math.pow(.9,f.fz||0);f.fz=(f.fz||0)+1}f.slow=2.5*w2}else{f.f=1+(s.p-1)*w2;f.slow=1.5}}else if(!f.tp){f.tp=1;f.i=1;f.x=path[0].x;f.y=path[0].y;f.go=0;f.fz=0;f.stop=0;f.slow=0;f.f=1;f.burn=0}shot(a,f,'#7fe8ff')}continue}
 if(a.k==1){for(const f of near(b,S*s.bl).filter(f=>!f.air))hit(f,s.d,1);shot(a,b,'#3c4248',1)}
 else if(a.k==3&&a.l==2){const g=near(b,S*1.8).slice(0,5);for(const f of g){hit(f,s.d/g.length);shot(a,f,'#9fd8ff')}}
 else{hit(b,s.d,a.k==0);if(a.k==3&&a.l==1){b.burn=2;b.bd=s.d*.25}shot(a,b,a.k==0?'#f3e2b0':a.l==3?'#e6f7ff':'#ff7a1e')}}
